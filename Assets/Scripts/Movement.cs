@@ -42,12 +42,7 @@ public class Movement : MonoBehaviour
         float zMovement = Input.GetAxisRaw("Vertical");
         float xMovement = Input.GetAxisRaw("Horizontal");
 
-        _movementInput = new Vector3
-        (
-            xMovement,
-            yMovement,
-            zMovement
-        ).normalized;
+        _movementInput = new Vector3(xMovement, yMovement, zMovement).normalized;
 
         HandleChangeControl();
 

@@ -6,6 +6,7 @@ public class Vertex : MonoBehaviour
     private MeshFilter meshFilter;
     private Mesh mesh;
     private Vector3[] vertices;
+    
     int[] indices;
 
 
@@ -48,7 +49,7 @@ public class Vertex : MonoBehaviour
             Vector3 lado2 = mundoC - mundoA;
             Vector3 normal = Normal(CrossProduct(lado1, lado2));
 
-            Debug.DrawRay(centroPlano, normal * 2, Color.blue, 10f);
+            //Debug.DrawRay(centroPlano, normal * 2, Color.blue, 10f);
         }
     }
 

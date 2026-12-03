@@ -649,7 +649,19 @@ MonoBehaviour:
   - {fileID: 1221751345}
   - {fileID: 1161771952}
   - {fileID: 524741074}
-  inControl: 0
+  onlyControlledObject: 0
+  showOnScreen: 1
+  showDebug: 1
+  drawGrid: 1
+  gridDrawStep: 2
+  drawTriangles: 1
+  drawDiscarded: 0
+  drawNormals: 0
+  drawCenters: 1
+  drawAABB: 1
+  highlightPoints: 1
+  normalLength: 1
+  markerSize: 0.1
   points: []
 --- !u!1001 &1209421601
 PrefabInstance:
@@ -802,7 +814,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: d8ae53e2cbb1bac4aa1b0030b6133fea, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 7.96
+      value: 7.24
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8ae53e2cbb1bac4aa1b0030b6133fea, type: 3}
       propertyPath: m_LocalPosition.y
@@ -810,7 +822,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8ae53e2cbb1bac4aa1b0030b6133fea, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 3.63285
+      value: 6.13
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: d8ae53e2cbb1bac4aa1b0030b6133fea, type: 3}
       propertyPath: m_LocalRotation.w
@@ -890,15 +902,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a871fbc6bc2676247bfdafafbaa92a3b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 9.67422
+      value: 5.88
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a871fbc6bc2676247bfdafafbaa92a3b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0
+      value: 2.03
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a871fbc6bc2676247bfdafafbaa92a3b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 13.97082
+      value: 1.906
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a871fbc6bc2676247bfdafafbaa92a3b, type: 3}
       propertyPath: m_LocalRotation.w

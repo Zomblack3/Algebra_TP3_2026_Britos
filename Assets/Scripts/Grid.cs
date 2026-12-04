@@ -66,7 +66,7 @@ public class Grid : MonoBehaviour
         public Vector3 b; 
         public Vector3 c;
 
-        public Vector3 normal;   // ya orientada hacia el centro
+        public Vector3 normal;
         
         public bool flipped;     // true si hubo que darla vuelta
         public bool discarded;   // true si se descartó por coplanar
@@ -88,7 +88,7 @@ public class Grid : MonoBehaviour
 
     [Header("Modelos 3D")]
     [SerializeField] private List<GameObject> objs = new List<GameObject>();
-    [SerializeField] private bool onlyControlledObject = false; // true: solo el objeto en control contra el resto
+    [SerializeField] private bool onlyControlledObject = true; // true: solo el objeto en control contra el resto
 
     [Header("Notificación en pantalla")]
     [SerializeField] private bool showOnScreen = true;
@@ -96,7 +96,7 @@ public class Grid : MonoBehaviour
     [Header("Debug visual (Gizmos)")]
     [SerializeField] private bool showDebug = true;
     [SerializeField] private bool drawGrid = true;
-    [SerializeField] private int gridDrawStep = 4;          // dibuja 1 de cada N puntos por eje
+    [SerializeField] private int gridDrawStep = 2;          // dibuja 1 de cada N puntos por eje
     [SerializeField] private bool drawTriangles = true;     // un plano por triángulo
     [SerializeField] private bool drawDiscarded = false;    // triángulos cuyo plano se descartó por coplanar
     [SerializeField] private bool drawNormals = true;       // normales orientadas al centro
@@ -116,16 +116,20 @@ public class Grid : MonoBehaviour
 
     // Datos por objeto (mismo índice que objs)
     private readonly List<MeshData> meshes = new List<MeshData>();
+    private readonly List<List<ManualPlane>> worldPlanes = new List<List<ManualPlane>>();
+    
     private Vector3[][] worldVertices = new Vector3[0][];
     private Vector3[] aabbMin = new Vector3[0];
     private Vector3[] aabbMax = new Vector3[0];
-    private readonly List<List<ManualPlane>> worldPlanes = new List<List<ManualPlane>>();
+    
     private bool[] planesReady = new bool[0];
 
     // Estado del frame (para debug y pantalla)
     private readonly List<List<DebugTriangle>> debugTriangles = new List<List<DebugTriangle>>();
+    
     private readonly List<Vector3> pointsInside = new List<Vector3>();
     private readonly List<PairState> pairStates = new List<PairState>();
+    
     private bool[] aabbHit = new bool[0];
     private bool[] collided = new bool[0];
 
@@ -250,6 +254,7 @@ public class Grid : MonoBehaviour
         if (data == null)
             return;
 
+        // Se crea con los opuestos para que el sort funcione mejor
         Vector3 min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
         Vector3 max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
 
@@ -259,12 +264,16 @@ public class Grid : MonoBehaviour
 
             worldVertices[index][k] = mundo;
 
+            // ------ Minimo ------
+
             if (mundo.x < min.x) 
                 min.x = mundo.x;
             if (mundo.y < min.y) 
                 min.y = mundo.y;
             if (mundo.z < min.z) 
                 min.z = mundo.z;
+
+            // ------ Maximo ------
 
             if (mundo.x > max.x) 
                 max.x = mundo.x;
@@ -358,9 +367,7 @@ public class Grid : MonoBehaviour
                 planes.Add(plane);
 
             if (debug != null)
-            {
-                debug.Add(new DebugTriangle {a = mundoA, b = mundoB, c = mundoC, normal = plane.normal, flipped = flipped, discarded = duplicated});
-            }
+                debug.Add(new DebugTriangle { a = mundoA, b = mundoB, c = mundoC, normal = plane.normal, flipped = flipped, discarded = duplicated });
         }
     }
 
@@ -370,15 +377,13 @@ public class Grid : MonoBehaviour
     {
         if (onlyControlledObject)
         {
-            int controlled = InControl;
-
-            if (controlled < 0 || controlled >= objs.Count)
+            if (InControl < 0 || InControl >= objs.Count)
                 return;
 
             for (int i = 0; i < objs.Count; i++)
             {
-                if (i != controlled)
-                    CheckPair(controlled, i);
+                if (i != InControl)
+                    CheckPair(InControl, i);
             }
         }
         else
@@ -427,7 +432,7 @@ public class Grid : MonoBehaviour
         return colisionX && colisionY && colisionZ;
     }
 
-    // ¿Hay al menos un punto de la grilla dentro de ambos modelos?
+    // Hay al menos un punto de la grilla dentro de ambos modelos?
     // Solo se recorren los puntos que caen dentro de la intersección de las dos bounding box.
     private bool CheckGridPoints(int a, int b)
     {
@@ -602,6 +607,8 @@ public class Grid : MonoBehaviour
 
         for (int i = 0; i < objs.Count; i++)
         {
+            int index = 0;
+            
             if (meshes[i] == null)
                 continue;
 
@@ -627,13 +634,26 @@ public class Grid : MonoBehaviour
 
             foreach (DebugTriangle tri in debugTriangles[i])
             {
-                if (tri.discarded && !drawDiscarded)
+                if (tri.discarded && !drawDiscarded)    
+                {
+                    Debug.Log($"Un plano coplanar se elimino de {objs[index]}");
+
+                    if (index < objs.Count - 1)
+                        index++;
+
                     continue;
+                }
+                else
+                {
+                    if (index < objs.Count - 1)
+                        index++;
+                }
 
                 // Triángulos: verde = aporta un plano, gris = plano descartado por coplanar
                 if (drawTriangles)
                 {
                     Gizmos.color = tri.discarded ? Color.gray : Color.green;
+
                     Gizmos.DrawLine(tri.a, tri.b);
                     Gizmos.DrawLine(tri.b, tri.c);
                     Gizmos.DrawLine(tri.c, tri.a);

@@ -44,8 +44,7 @@ public struct ManualPlane
 
     public bool IsCoplanar(ManualPlane other, float epsilon = 0.0001f)
     {
-        return ManualMath.DotProduct(normal, other.normal) > 1f - epsilon
-            && Mathf.Abs(distance - other.distance) < epsilon;
+        return ManualMath.DotProduct(normal, other.normal) > 1f - epsilon && Mathf.Abs(distance - other.distance) < epsilon;
     }
 }
 
@@ -54,22 +53,30 @@ public class Grid : MonoBehaviour
     private class MeshData
     {
         public Transform meshTransform; // transform del objeto que tiene el MeshFilter
+        
         public Vector3[] vertices;      // espacio local
-        public int[] indices;
         public Vector3 center;          // centro en espacio local
+        
+        public int[] indices;
     }
 
     private struct DebugTriangle
     {
-        public Vector3 a, b, c;
+        public Vector3 a;
+        public Vector3 b; 
+        public Vector3 c;
+
         public Vector3 normal;   // ya orientada hacia el centro
+        
         public bool flipped;     // true si hubo que darla vuelta
         public bool discarded;   // true si se descartó por coplanar
     }
 
     private struct PairState
     {
-        public int a, b;
+        public int a; 
+        public int b;
+        
         public bool aabb;
         public bool collision;
     }
@@ -213,7 +220,9 @@ public class Grid : MonoBehaviour
             if (meshFilter == null || meshFilter.sharedMesh == null)
             {
                 Debug.LogWarning($"{NameOf(i)} no tiene MeshFilter/Mesh");
+                
                 meshes.Add(null);
+                
                 continue;
             }
 
@@ -250,13 +259,19 @@ public class Grid : MonoBehaviour
 
             worldVertices[index][k] = mundo;
 
-            if (mundo.x < min.x) min.x = mundo.x;
-            if (mundo.y < min.y) min.y = mundo.y;
-            if (mundo.z < min.z) min.z = mundo.z;
+            if (mundo.x < min.x) 
+                min.x = mundo.x;
+            if (mundo.y < min.y) 
+                min.y = mundo.y;
+            if (mundo.z < min.z) 
+                min.z = mundo.z;
 
-            if (mundo.x > max.x) max.x = mundo.x;
-            if (mundo.y > max.y) max.y = mundo.y;
-            if (mundo.z > max.z) max.z = mundo.z;
+            if (mundo.x > max.x) 
+                max.x = mundo.x;
+            if (mundo.y > max.y) 
+                max.y = mundo.y;
+            if (mundo.z > max.z) 
+                max.z = mundo.z;
         }
 
         aabbMin[index] = min;
@@ -279,6 +294,7 @@ public class Grid : MonoBehaviour
             }
 
             BuildWorldPlanes(index, worldPlanes[index], debug);
+            
             planesReady[index] = true;
         }
 
@@ -289,6 +305,7 @@ public class Grid : MonoBehaviour
     private void BuildWorldPlanes(int index, List<ManualPlane> planes, List<DebugTriangle> debug)
     {
         MeshData data = meshes[index];
+
         if (data == null)
             return;
 
@@ -311,23 +328,28 @@ public class Grid : MonoBehaviour
 
             // 1) Un plano por cada triángulo (tres vértices de la cara)
             Vector3 normal = ManualMath.Normal(cruz);
+            
             ManualPlane plane = new ManualPlane(normal, -ManualMath.DotProduct(normal, mundoA));
 
             // 3) La normal tiene que mirar hacia el centro del modelo
             bool flipped = false;
+
             if (plane.GetSignedDistance(centroObjeto) < 0f)
             {
                 plane = plane.Flipped();
+                
                 flipped = true;
             }
 
             // 2) Descartar planos coplanares (caras de 4 o 5 vértices quedan con un solo plano)
             bool duplicated = false;
+
             foreach (ManualPlane existing in planes)
             {
                 if (existing.IsCoplanar(plane))
                 {
                     duplicated = true;
+
                     break;
                 }
             }
@@ -337,15 +359,7 @@ public class Grid : MonoBehaviour
 
             if (debug != null)
             {
-                debug.Add(new DebugTriangle
-                {
-                    a = mundoA,
-                    b = mundoB,
-                    c = mundoC,
-                    normal = plane.normal,
-                    flipped = flipped,
-                    discarded = duplicated
-                });
+                debug.Add(new DebugTriangle {a = mundoA, b = mundoB, c = mundoC, normal = plane.normal, flipped = flipped, discarded = duplicated});
             }
         }
     }
@@ -509,13 +523,17 @@ public class Grid : MonoBehaviour
         float y = 16;
 
         labelStyle.normal.textColor = Color.white;
+
         GUI.Label(new Rect(20, y, 540, 26), "Estado de colisiones", labelStyle);
+        
         y += 26;
 
         if (!anyAABB)
         {
             labelStyle.normal.textColor = Color.green;
+            
             GUI.Label(new Rect(20, y, 540, 26), "Sin colisión", labelStyle);
+            
             return;
         }
 
@@ -590,9 +608,12 @@ public class Grid : MonoBehaviour
             // Bounding box: verde = libre, amarillo = AABB solapa, rojo = colisión confirmada
             if (drawAABB)
             {
-                if (collided[i]) Gizmos.color = Color.red;
-                else if (aabbHit[i]) Gizmos.color = Color.yellow;
-                else Gizmos.color = Color.green;
+                if (collided[i]) 
+                    Gizmos.color = Color.red;
+                else if (aabbHit[i]) 
+                    Gizmos.color = Color.yellow;
+                else 
+                    Gizmos.color = Color.green;
 
                 Gizmos.DrawWireCube((aabbMin[i] + aabbMax[i]) * 0.5f, aabbMax[i] - aabbMin[i]);
             }
@@ -621,9 +642,12 @@ public class Grid : MonoBehaviour
                 // Normales: azul = ya miraba al centro, magenta = se dio vuelta, gris = descartada
                 if (drawNormals)
                 {
-                    if (tri.discarded) Gizmos.color = Color.gray;
-                    else if (tri.flipped) Gizmos.color = Color.magenta;
-                    else Gizmos.color = Color.blue;
+                    if (tri.discarded) 
+                        Gizmos.color = Color.gray;
+                    else if (tri.flipped) 
+                        Gizmos.color = Color.magenta;
+                    else 
+                        Gizmos.color = Color.blue;
 
                     Vector3 centroPlano = (tri.a + tri.b + tri.c) / 3f;
                     Gizmos.DrawRay(centroPlano, tri.normal * normalLength);
